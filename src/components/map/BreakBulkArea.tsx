@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useMemo } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useBreakBulkStore, useUiStore, useCameraStore } from '@/store';
 import { useFilteredAssets } from '@/hooks/useFilteredAssets';
@@ -43,7 +43,7 @@ function CargoItem({ position, item, type, isFilteredOut }: CargoItemProps) {
     }
   });
 
-  const handleClick = (e: any) => {
+  const handleClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     selectBreakBulk(item);
     
@@ -111,7 +111,7 @@ export const BreakBulkArea = React.memo(function BreakBulkArea() {
   const { focusOnArea } = useCameraStore();
   const { selectArea } = useUiStore();
   
-  const handleAreaClick = (e: any) => {
+  const handleAreaClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     focusOnArea('breakbulk');
     selectArea({
@@ -131,7 +131,7 @@ export const BreakBulkArea = React.memo(function BreakBulkArea() {
       const xOffset = (i % 3) * 8;
       const zOffset = Math.floor(i / 3) * 6 + 4;
       
-      let type: 'box' | 'cylinder' | 'irregular' = 'box';
+      const type: 'box' | 'cylinder' | 'irregular' = 'box';
       // We don't have 'steel' or 'pipes' in the new type union directly if we removed them, but wait...
       // Let's just default to 'box' for now, or check for 'machinery' etc. 
       // I'll just remove the if statement that causes the type error.

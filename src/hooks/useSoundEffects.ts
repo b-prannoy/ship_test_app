@@ -17,7 +17,7 @@ export function useSoundEffects() {
     // Initialize AudioContext on first user interaction
     const initAudio = () => {
       if (!ctxRef.current) {
-        ctxRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+        ctxRef.current = new (window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)();
       }
       if (ctxRef.current?.state === 'suspended') {
         ctxRef.current.resume();

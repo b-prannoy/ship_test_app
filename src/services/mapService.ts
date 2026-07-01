@@ -1,5 +1,5 @@
 import { AreaInfo } from '@/types';
-import { useUiStore } from '@/store';
+
 
 /**
  * Mock Map Service
@@ -34,7 +34,7 @@ export const mapService = {
   /**
    * Fetch the yard layout structure (blocks, rows, limits).
    */
-  async getYardLayout(): Promise<any> {
+  async getYardLayout(): Promise<unknown> {
     await new Promise((resolve) => setTimeout(resolve, 500));
     return {
       storageBlocks: ['A1', 'A2', 'B1', 'B2'],

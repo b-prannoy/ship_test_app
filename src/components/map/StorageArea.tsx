@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useMemo, useEffect } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useContainerStore, useUiStore, useCameraStore } from '@/store';
 import { useFilteredAssets } from '@/hooks/useFilteredAssets';
@@ -153,7 +153,7 @@ export const StorageArea = React.memo(function StorageArea() {
   const { focusOnArea } = useCameraStore();
   const { selectArea } = useUiStore();
 
-  const handleAreaClick = (e: any) => {
+  const handleAreaClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     focusOnArea('storage');
     selectArea({

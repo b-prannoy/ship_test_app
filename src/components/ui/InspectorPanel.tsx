@@ -14,9 +14,7 @@ import {
   Car,
   Calendar,
   Anchor,
-  Ruler,
   Map,
-  Users,
   Boxes,
   Activity,
 } from 'lucide-react';
@@ -24,7 +22,7 @@ import { useUiStore } from '@/store';
 import { containerService } from '@/services/containerService';
 import { vehicleService } from '@/services/vehicleService';
 import { breakBulkService } from '@/services/breakBulkService';
-import { AreaInfo } from '@/types';
+import { AreaInfo, Container, Vehicle, BreakBulkItem } from '@/types';
 
 export function InspectorPanel() {
   const {
@@ -51,25 +49,14 @@ export function InspectorPanel() {
           : null;
 
   let title = 'Inspector';
-  let badgeColor = 'bg-blue-500/20 text-blue-400 border-blue-500/30';
-  let badgeText = '';
-
   if (selectedContainer) {
     title = 'Container Details';
-    badgeColor = 'bg-blue-500/20 text-blue-400 border-blue-500/30';
-    badgeText = selectedContainer.status;
   } else if (selectedVehicle) {
     title = 'Vehicle Details';
-    badgeColor = 'bg-green-500/20 text-green-400 border-green-500/30';
-    badgeText = selectedVehicle.status;
   } else if (selectedBreakBulk) {
     title = 'Cargo Details';
-    badgeColor = 'bg-amber-500/20 text-amber-400 border-amber-500/30';
-    badgeText = selectedBreakBulk.status;
   } else if (selectedArea) {
     title = 'Area Details';
-    badgeColor = `bg-[${selectedArea.color}]/20 text-[${selectedArea.color}] border-[${selectedArea.color}]/30`;
-    badgeText = 'Active';
   }
 
   return (
@@ -140,7 +127,7 @@ export function InspectorPanel() {
   );
 }
 
-function ContainerInspectorContent({ container }: { container: any }) {
+function ContainerInspectorContent({ container }: { container: Container }) {
   const statusColor = containerService.getStatusColor(container.status);
 
   return (
@@ -214,7 +201,7 @@ function ContainerInspectorContent({ container }: { container: any }) {
   );
 }
 
-function VehicleInspectorContent({ vehicle }: { vehicle: any }) {
+function VehicleInspectorContent({ vehicle }: { vehicle: Vehicle }) {
   const statusColor = vehicleService.getStatusColor(vehicle.status);
 
   return (
@@ -277,7 +264,7 @@ function VehicleInspectorContent({ vehicle }: { vehicle: any }) {
   );
 }
 
-function BreakBulkInspectorContent({ item }: { item: any }) {
+function BreakBulkInspectorContent({ item }: { item: BreakBulkItem }) {
   const categoryColor = breakBulkService.getCategoryColor(item.category);
 
   return (

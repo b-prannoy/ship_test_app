@@ -20,7 +20,6 @@ function CameraAnimator() {
   // Cache Vector3 instances to avoid per-frame allocations (fixes memory crash)
   const posVec = useRef(new THREE.Vector3());
   const tgtVec = useRef(new THREE.Vector3());
-  const destVec = useRef(new THREE.Vector3());
   
   useFrame((state) => {
     if (!pendingView) return;

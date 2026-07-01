@@ -2,9 +2,8 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Map, Minimize2, Maximize2 } from 'lucide-react';
+import { Map, Minimize2 } from 'lucide-react';
 import { useCameraStore, useUiStore } from '@/store';
-import { cn } from '@/utils/cn';
 
 const ZONES = [
   { id: 'storage', label: 'Storage', color: '#3b82f6', x: 20, y: 15, width: 45, height: 35 },
@@ -30,9 +29,9 @@ export function MiniMap() {
       id: zoneId,
       name: ZONES.find(z => z.id === zoneId)?.label || zoneId,
       type: typeMap[zoneId],
-      occupancy: Math.floor(Math.random() * 40) + 40,
+      occupancy: 60,
       capacity: 1000,
-      activeAssets: Math.floor(Math.random() * 200),
+      activeAssets: 120,
       color: ZONES.find(z => z.id === zoneId)?.color || '#3b82f6'
     });
     

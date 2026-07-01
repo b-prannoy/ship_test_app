@@ -43,13 +43,12 @@ export function CameraControls({ containerRef }: CameraControlsProps) {
     return () => document.removeEventListener('fullscreenchange', handler);
   }, []);
 
-  const controls = [
+  const actionButtons = React.useMemo(() => [
     { icon: RotateCcw, label: 'Reset', action: resetCamera },
     { icon: ArrowDown, label: 'Top View', action: setTopView },
     { icon: Move3D, label: 'Perspective', action: setPerspectiveView },
     { icon: Box, label: 'Fit Yard', action: fitEntireYard },
-    { icon: isFullscreen ? Minimize2 : Maximize2, label: isFullscreen ? 'Exit' : 'Fullscreen', action: toggleFullscreen },
-  ];
+  ], [resetCamera, setTopView, setPerspectiveView, fitEntireYard]);
 
   const presetEntries = Object.entries(CAMERA_PRESETS).filter(([key]) => key !== 'topDown') as [string, typeof CAMERA_PRESETS[keyof typeof CAMERA_PRESETS]][];
 
@@ -112,7 +111,7 @@ export function CameraControls({ containerRef }: CameraControlsProps) {
 
         <div className="w-px h-4 bg-white/[0.06]" />
 
-        {controls.map(({ icon: Icon, label, action }) => (
+        {actionButtons.map(({ icon: Icon, label, action }) => (
           <motion.button
             key={label}
             onClick={action}
@@ -129,6 +128,21 @@ export function CameraControls({ containerRef }: CameraControlsProps) {
             <Icon size={14} strokeWidth={2} />
           </motion.button>
         ))}
+        
+        <motion.button
+          onClick={toggleFullscreen}
+          whileHover={{ scale: 1.08, y: -1 }}
+          whileTap={{ scale: 0.95 }}
+          title={isFullscreen ? 'Exit' : 'Fullscreen'}
+          aria-label={isFullscreen ? 'Exit' : 'Fullscreen'}
+          className={cn(
+            'flex items-center justify-center w-8 h-8 rounded-lg',
+            'text-muted-foreground hover:text-white hover:bg-white/[0.06]',
+            'transition-colors duration-200'
+          )}
+        >
+          {isFullscreen ? <Minimize2 size={14} strokeWidth={2} /> : <Maximize2 size={14} strokeWidth={2} />}
+        </motion.button>
       </motion.div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { CAMERA_DEFAULTS, CAMERA_INTRO, CAMERA_PRESETS } from '@/constants';
+import { CAMERA_DEFAULTS, CAMERA_PRESETS } from '@/constants';
 
 // Area-specific camera presets (world coordinates)
 export const AREA_CAMERAS: Record<string, { position: [number, number, number]; target: [number, number, number] }> = {

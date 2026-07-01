@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { motion, useAnimation, useInView } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { LucideIcon, TrendingUp, TrendingDown } from 'lucide-react';
 import { cn } from '@/utils/cn';
 
@@ -55,7 +55,8 @@ function useAnimatedNumber(targetValue: number, delayMs: number) {
 
 export function StatCard({ title, value, icon: Icon, trend, color = '#3b82f6', delay = 0, className }: StatCardProps) {
   const isNumber = typeof value === 'number';
-  const displayValue = isNumber ? useAnimatedNumber(value as number, delay * 1000) : value;
+  const animatedNumber = useAnimatedNumber(isNumber ? (value as number) : 0, delay * 1000);
+  const displayValue = isNumber ? animatedNumber : value;
   
   // Mouse tracking state
   const [mouseX, setMouseX] = useState(0);

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search, X, Container, Car, Package, Map, ArrowRight,
@@ -14,7 +14,6 @@ import { useToast } from '@/hooks/useToast';
 import { exportService } from '@/services/exportService';
 import { SearchResult } from '@/types';
 import { cn } from '@/utils/cn';
-import { CAMERA_PRESETS } from '@/constants';
 import { EmptyState } from './EmptyState';
 
 interface CommandItem {
@@ -37,7 +36,7 @@ export function SearchPalette() {
     selectArea,
     setSettingsPanelOpen,
   } = useUiStore();
-  const { flyTo, focusOnArea, resetCamera } = useCameraStore();
+  const { focusOnArea, resetCamera } = useCameraStore();
   const toggleNotificationPanel = useNotificationStore((s) => s.togglePanel);
   const toggleDemoMode = useSettingsStore((s) => s.toggleDemoMode);
   const setTheme = useSettingsStore((s) => s.setTheme);
@@ -96,50 +95,7 @@ export function SearchPalette() {
     return () => document.removeEventListener('keydown', down);
   }, [searchPaletteOpen, setSearchPaletteOpen]);
 
-  // Handle Esc, arrow keys, enter
-  useEffect(() => {
-    if (!searchPaletteOpen) {
-      setQuery('');
-      setSelectedIndex(0);
-      return;
-    }
-    inputRef.current?.focus();
-
-    const down = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setSearchPaletteOpen(false);
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setSelectedIndex((prev) => (prev + 1) % Math.max(totalItems, 1));
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setSelectedIndex((prev) => (prev - 1 + totalItems) % Math.max(totalItems, 1));
-      } else if (e.key === 'Enter' && totalItems > 0) {
-        e.preventDefault();
-        handleSelectByIndex(selectedIndex);
-      }
-    };
-    document.addEventListener('keydown', down);
-    return () => document.removeEventListener('keydown', down);
-  }, [searchPaletteOpen, setSearchPaletteOpen, totalItems, selectedIndex]);
-
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
-
-  const handleSelectByIndex = (index: number) => {
-    if (hasSearchResults && index < searchResults.length) {
-      handleSelectResult(searchResults[index]);
-    } else {
-      const cmdIndex = hasSearchResults ? index - searchResults.length : index;
-      if (cmdIndex >= 0 && cmdIndex < filteredCommands.length) {
-        setSearchPaletteOpen(false);
-        filteredCommands[cmdIndex].action();
-      }
-    }
-  };
-
-  const handleSelectResult = (result: SearchResult) => {
+  const handleSelectResult = useCallback((result: SearchResult) => {
     setSearchPaletteOpen(false);
 
     if (result.type === 'container') {
@@ -165,15 +121,62 @@ export function SearchPalette() {
         id: result.id,
         name: result.label,
         type: result.id === 'roro' ? 'roro' as const : result.id === 'breakbulk' ? 'breakbulk' as const : 'storage' as const,
-        occupancy: Math.floor(Math.random() * 40) + 40,
+        occupancy: 45,
         capacity: 1000,
-        activeAssets: Math.floor(Math.random() * 200),
+        activeAssets: 120,
         color: result.id === 'roro' ? '#22c55e' : result.id === 'breakbulk' ? '#f59e0b' : '#3b82f6',
       };
       selectArea(areaInfo);
       focusOnArea(result.id);
     }
-  };
+  }, [selectContainer, selectVehicle, selectBreakBulk, selectArea, focusOnArea, setSearchPaletteOpen]);
+
+  const handleSelectByIndex = useCallback((index: number) => {
+    if (hasSearchResults && index < searchResults.length) {
+      handleSelectResult(searchResults[index]);
+    } else {
+      const cmdIndex = hasSearchResults ? index - searchResults.length : index;
+      if (cmdIndex >= 0 && cmdIndex < filteredCommands.length) {
+        setSearchPaletteOpen(false);
+        filteredCommands[cmdIndex].action();
+      }
+    }
+  }, [hasSearchResults, searchResults, filteredCommands, handleSelectResult, setSearchPaletteOpen]);
+
+  // Handle Esc, arrow keys, enter
+  useEffect(() => {
+    if (!searchPaletteOpen) {
+      setTimeout(() => {
+        setQuery('');
+        setSelectedIndex(0);
+      }, 0);
+      return;
+    }
+    inputRef.current?.focus();
+
+    const down = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSearchPaletteOpen(false);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSelectedIndex((prev) => (prev + 1) % Math.max(totalItems, 1));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSelectedIndex((prev) => (prev - 1 + totalItems) % Math.max(totalItems, 1));
+      } else if (e.key === 'Enter' && totalItems > 0) {
+        e.preventDefault();
+        handleSelectByIndex(selectedIndex);
+      }
+    };
+    document.addEventListener('keydown', down);
+    return () => document.removeEventListener('keydown', down);
+  }, [searchPaletteOpen, setSearchPaletteOpen, totalItems, selectedIndex, handleSelectByIndex]);
+
+  useEffect(() => {
+    setTimeout(() => {
+      setSelectedIndex(0);
+    }, 0);
+  }, [query]);
 
   const getIcon = (type: SearchResult['type']) => {
     switch (type) {
@@ -301,7 +304,7 @@ export function SearchPalette() {
                         const idx = globalIndex++;
                         const isSelected = idx === selectedIndex;
                         return (
-                          <CommandRow key={cmd.id} cmd={cmd} isSelected={isSelected} index={idx} onSelect={() => { setSearchPaletteOpen(false); cmd.action(); }} onHover={() => setSelectedIndex(idx)} />
+                          <CommandRow key={cmd.id} cmd={cmd} isSelected={isSelected} onSelect={() => { setSearchPaletteOpen(false); cmd.action(); }} onHover={() => setSelectedIndex(idx)} />
                         );
                       })}
 
@@ -317,7 +320,7 @@ export function SearchPalette() {
                         const idx = globalIndex++;
                         const isSelected = idx === selectedIndex;
                         return (
-                          <CommandRow key={cmd.id} cmd={cmd} isSelected={isSelected} index={idx} onSelect={() => { setSearchPaletteOpen(false); cmd.action(); }} onHover={() => setSelectedIndex(idx)} />
+                          <CommandRow key={cmd.id} cmd={cmd} isSelected={isSelected} onSelect={() => { setSearchPaletteOpen(false); cmd.action(); }} onHover={() => setSelectedIndex(idx)} />
                         );
                       })}
 
@@ -333,7 +336,7 @@ export function SearchPalette() {
                         const idx = globalIndex++;
                         const isSelected = idx === selectedIndex;
                         return (
-                          <CommandRow key={cmd.id} cmd={cmd} isSelected={isSelected} index={idx} onSelect={() => { setSearchPaletteOpen(false); cmd.action(); }} onHover={() => setSelectedIndex(idx)} />
+                          <CommandRow key={cmd.id} cmd={cmd} isSelected={isSelected} onSelect={() => { setSearchPaletteOpen(false); cmd.action(); }} onHover={() => setSelectedIndex(idx)} />
                         );
                       })}
                     </>
@@ -357,10 +360,9 @@ export function SearchPalette() {
   );
 }
 
-function CommandRow({ cmd, isSelected, index, onSelect, onHover }: {
+function CommandRow({ cmd, isSelected, onSelect, onHover }: {
   cmd: CommandItem;
   isSelected: boolean;
-  index: number;
   onSelect: () => void;
   onHover: () => void;
 }) {

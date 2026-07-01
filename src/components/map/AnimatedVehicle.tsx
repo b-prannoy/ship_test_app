@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState, useMemo } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useUiStore, useCameraStore } from '@/store';
@@ -35,7 +35,10 @@ export function AnimatedVehicle({ vehicle, isFilteredOut }: AnimatedVehicleProps
   const worldPos = useRef(new THREE.Vector3());
 
   // Animation state
-  const progress = useRef(Math.random()); // Start at random point along path
+  const progress = useRef(0); // Start at random point along path
+  useEffect(() => {
+    progress.current = Math.random();
+  }, []);
   const speed = 0.0015; // Animation speed
 
   useFrame(() => {

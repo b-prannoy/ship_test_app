@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useRef, useState, useMemo } from 'react';
-import { useFrame } from '@react-three/fiber';
+import React, { useRef, useState } from 'react';
+import { useFrame, ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useVehicleStore, useUiStore, useCameraStore } from '@/store';
 import { useFilteredAssets } from '@/hooks/useFilteredAssets';
@@ -131,7 +131,7 @@ export const RoRoArea = React.memo(function RoRoArea() {
   const { focusOnArea } = useCameraStore();
   const { selectArea } = useUiStore();
   
-  const handleAreaClick = (e: any) => {
+  const handleAreaClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     focusOnArea('roro');
     selectArea({

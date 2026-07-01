@@ -10,7 +10,6 @@ import { useSettingsStore } from '@/store/settingsStore';
  */
 export function useKeyboardShortcuts() {
   const closeAllPanels = useUiStore((s) => s.closeAllPanels);
-  const setSearchPaletteOpen = useUiStore((s) => s.setSearchPaletteOpen);
   const setSettingsPanelOpen = useUiStore((s) => s.setSettingsPanelOpen);
   const resetCamera = useCameraStore((s) => s.resetCamera);
   const toggleNotificationPanel = useNotificationStore((s) => s.togglePanel);
@@ -20,7 +19,7 @@ export function useKeyboardShortcuts() {
   const selectedVehicle = useUiStore((s) => s.selectedVehicle);
   const selectedBreakBulk = useUiStore((s) => s.selectedBreakBulk);
   const focusOnArea = useCameraStore((s) => s.focusOnArea);
-  const flyTo = useCameraStore((s) => s.flyTo);
+
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     // Don't capture shortcuts when typing in inputs
