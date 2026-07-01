@@ -1,0 +1,180 @@
+/* ============================================================ */
+/* Theme CSS — Three visual themes for the operations platform */
+/* ============================================================ */
+/* Dark Operations Center (default), Light Enterprise, Night Shift */
+
+@import "tailwindcss";
+
+/* ===== Dark Operations Center (default) ===== */
+@theme {
+  --color-background: #000000;
+  --color-foreground: #fafafa;
+  
+  --color-surface: #0a0a0a;
+  --color-surface-elevated: #111111;
+  
+  --color-primary: #fafafa;
+  --color-primary-foreground: #0a0a0a;
+  
+  --color-secondary: #1a1a1a;
+  --color-secondary-foreground: #fafafa;
+  
+  --color-muted: #1a1a1a;
+  --color-muted-foreground: #888888;
+  
+  --color-accent: #1a1a1a;
+  --color-accent-foreground: #fafafa;
+  
+  --color-border: #262626;
+  
+  /* Semantic Status - Vercel/Linear inspired */
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+  --color-info: #0070f3;
+  
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+}
+
+/* ===== Light Enterprise Theme ===== */
+html.theme-light {
+  --color-background: #f8f9fa;
+  --color-foreground: #111111;
+  
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  
+  --color-primary: #111111;
+  --color-primary-foreground: #ffffff;
+  
+  --color-secondary: #f0f0f0;
+  --color-secondary-foreground: #111111;
+  
+  --color-muted: #f0f0f0;
+  --color-muted-foreground: #6b7280;
+  
+  --color-accent: #f0f0f0;
+  --color-accent-foreground: #111111;
+  
+  --color-border: #e5e7eb;
+  
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+  --color-info: #0070f3;
+}
+
+/* ===== Night Shift Theme ===== */
+html.theme-night {
+  --color-background: #0a0e1a;
+  --color-foreground: #e0e7ff;
+  
+  --color-surface: #0f1629;
+  --color-surface-elevated: #151d35;
+  
+  --color-primary: #818cf8;
+  --color-primary-foreground: #0a0e1a;
+  
+  --color-secondary: #1e2642;
+  --color-secondary-foreground: #e0e7ff;
+  
+  --color-muted: #1e2642;
+  --color-muted-foreground: #7c85a6;
+  
+  --color-accent: #1e2642;
+  --color-accent-foreground: #e0e7ff;
+  
+  --color-border: #2a3354;
+  
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --color-info: #60a5fa;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    background-image: radial-gradient(circle at top, rgba(255,255,255,0.04) 0%, rgba(0,0,0,1) 40%);
+    background-attachment: fixed;
+  }
+
+  /* Light theme body background */
+  html.theme-light body {
+    background-image: radial-gradient(circle at top, rgba(0,0,0,0.02) 0%, rgba(248,249,250,1) 40%);
+  }
+
+  /* Night shift body background */
+  html.theme-night body {
+    background-image: radial-gradient(circle at top, rgba(99,102,241,0.08) 0%, rgba(10,14,26,1) 40%);
+  }
+}
+
+@layer utilities {
+  .shadow-raised {
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.4), 0 1px 3px 1px rgba(0, 0, 0, 0.2);
+  }
+  .shadow-floating {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .shadow-modal {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+
+  /* Light theme shadow overrides */
+  html.theme-light .shadow-raised {
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.06);
+  }
+  html.theme-light .shadow-floating {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  }
+  html.theme-light .shadow-modal {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+  }
+  
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  html.theme-light ::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.15);
+  }
+  html.theme-light ::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.25);
+  }
+}
+
+/* Loading screen animations */
+@keyframes loading-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@keyframes loading-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.animate-loading-pulse {
+  animation: loading-pulse 2s ease-in-out infinite;
+}
