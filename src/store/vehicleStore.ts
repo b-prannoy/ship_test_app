@@ -9,6 +9,7 @@ interface VehicleStore {
   selectVehicle: (vehicle: Vehicle | null) => void;
   getVehiclesBySlot: (slotPrefix: string) => Vehicle[];
   getVehiclesByStatus: (status: Vehicle['status']) => Vehicle[];
+  updateVehicleLocally: (id: string, updates: Partial<Vehicle>) => void;
 }
 
 export const useVehicleStore = create<VehicleStore>((set, get) => ({
@@ -18,6 +19,11 @@ export const useVehicleStore = create<VehicleStore>((set, get) => ({
   setVehicles: (vehicles) => set({ vehicles }),
 
   selectVehicle: (vehicle) => set({ selectedVehicle: vehicle }),
+
+  updateVehicleLocally: (id, updates) => set((state) => ({
+    vehicles: state.vehicles.map(v => v.id === id ? { ...v, ...updates } : v),
+    selectedVehicle: state.selectedVehicle?.id === id ? { ...state.selectedVehicle, ...updates } : state.selectedVehicle,
+  })),
 
   getVehiclesBySlot: (slotPrefix) => {
     return get().vehicles.filter((v) => v.slot.startsWith(slotPrefix));

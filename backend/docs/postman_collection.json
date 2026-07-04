@@ -1,0 +1,104 @@
+{
+  "info": {
+    "name": "Terminal Event Services",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Containers",
+      "item": [
+        {
+          "name": "Select Container",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "http://localhost:4000/api/container/select", "protocol": "http", "host": ["localhost"], "port": "4000", "path": ["api", "container", "select"] },
+            "body": { "mode": "raw", "raw": "{\n  \"containerId\": \"CONT-123\"\n}" }
+          }
+        },
+        {
+          "name": "Move Container",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "http://localhost:4000/api/container/move", "protocol": "http", "host": ["localhost"], "port": "4000", "path": ["api", "container", "move"] },
+            "body": { "mode": "raw", "raw": "{\n  \"containerId\": \"CONT-123\",\n  \"previousZone\": \"ZONE-A\",\n  \"newZone\": \"ZONE-B\"\n}" }
+          }
+        },
+        {
+          "name": "Update Container Status",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "http://localhost:4000/api/container/status", "protocol": "http", "host": ["localhost"], "port": "4000", "path": ["api", "container", "status"] },
+            "body": { "mode": "raw", "raw": "{\n  \"containerId\": \"CONT-123\",\n  \"status\": \"OCCUPIED\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vehicles",
+      "item": [
+        {
+          "name": "Assign Vehicle",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "http://localhost:4000/api/vehicle/assign", "protocol": "http", "host": ["localhost"], "port": "4000", "path": ["api", "vehicle", "assign"] },
+            "body": { "mode": "raw", "raw": "{\n  \"vehicleId\": \"VEH-99\",\n  \"operator\": \"John Doe\",\n  \"location\": \"GATE-1\"\n}" }
+          }
+        },
+        {
+          "name": "Release Vehicle",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "http://localhost:4000/api/vehicle/release", "protocol": "http", "host": ["localhost"], "port": "4000", "path": ["api", "vehicle", "release"] },
+            "body": { "mode": "raw", "raw": "{\n  \"vehicleId\": \"VEH-99\"\n}" }
+          }
+        },
+        {
+          "name": "Update Vehicle Status",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "http://localhost:4000/api/vehicle/status", "protocol": "http", "host": ["localhost"], "port": "4000", "path": ["api", "vehicle", "status"] },
+            "body": { "mode": "raw", "raw": "{\n  \"vehicleId\": \"VEH-99\",\n  \"status\": \"OPERATING\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cargo",
+      "item": [
+        {
+          "name": "Add Cargo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "http://localhost:4000/api/cargo/add", "protocol": "http", "host": ["localhost"], "port": "4000", "path": ["api", "cargo", "add"] },
+            "body": { "mode": "raw", "raw": "{\n  \"cargoId\": \"CRG-500\",\n  \"storageArea\": \"WAREHOUSE-A\",\n  \"weight\": 1200,\n  \"description\": \"Steel pipes\"\n}" }
+          }
+        },
+        {
+          "name": "Remove Cargo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "http://localhost:4000/api/cargo/remove", "protocol": "http", "host": ["localhost"], "port": "4000", "path": ["api", "cargo", "remove"] },
+            "body": { "mode": "raw", "raw": "{\n  \"cargoId\": \"CRG-500\"\n}" }
+          }
+        },
+        {
+          "name": "Update Cargo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "http://localhost:4000/api/cargo/update", "protocol": "http", "host": ["localhost"], "port": "4000", "path": ["api", "cargo", "update"] },
+            "body": { "mode": "raw", "raw": "{\n  \"cargoId\": \"CRG-500\",\n  \"weight\": 1500\n}" }
+          }
+        }
+      ]
+    }
+  ]
+}

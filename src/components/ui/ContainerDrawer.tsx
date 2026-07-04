@@ -1,11 +1,16 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, MapPin, Clock, Info } from 'lucide-react';
+import { useState } from 'react';
 import { useUiStore } from '@/store';
 import { containerService } from '@/services/containerService';
+import { containerApi } from '@/services/api';
+import { useToast } from '@/hooks/useToast';
 
 export function ContainerDrawer() {
   const { selectedContainer, containerDrawerOpen, closeAllPanels } = useUiStore();
+  const toast = useToast();
+  const [isLoading, setIsLoading] = useState(false);
 
   return (
     <AnimatePresence>
@@ -39,18 +44,18 @@ export function ContainerDrawer() {
             {/* Status */}
             <div>
               <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-widest mb-2">Status</p>
-              <div 
+              <div
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-surface border shadow-sm"
                 style={{ borderColor: `${containerService.getStatusColor(selectedContainer.status)}40` }}
               >
-                <div 
-                  className="w-2 h-2 rounded-full shadow-sm" 
-                  style={{ 
+                <div
+                  className="w-2 h-2 rounded-full shadow-sm"
+                  style={{
                     backgroundColor: containerService.getStatusColor(selectedContainer.status),
                     boxShadow: `0 0 8px ${containerService.getStatusColor(selectedContainer.status)}80`
-                  }} 
+                  }}
                 />
-                <span 
+                <span
                   className="text-xs font-bold uppercase tracking-wider"
                   style={{ color: containerService.getStatusColor(selectedContainer.status) }}
                 >
@@ -109,11 +114,53 @@ export function ContainerDrawer() {
                 </div>
               </div>
             </div>
-            
+
             {/* Timestamp */}
-            <div className="mt-auto flex items-center justify-center gap-2 text-[10px] font-medium text-muted-foreground bg-surface p-3 rounded-lg border border-white/[0.02] uppercase tracking-widest">
+            <div className="flex items-center justify-center gap-2 text-[10px] font-medium text-muted-foreground bg-surface p-3 rounded-lg border border-white/[0.02] uppercase tracking-widest">
               <Clock className="w-3 h-3" />
               <span>Updated: {new Date(selectedContainer.lastUpdated).toLocaleString()}</span>
+            </div>
+
+            {/* Actions */}
+            <div className="mt-auto pt-4 border-t border-white/[0.04]">
+              <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-widest mb-3">Actions</p>
+              <div className="flex gap-2">
+                <button
+                  onClick={async () => {
+                    setIsLoading(true);
+                    try {
+                      const nextStatus = selectedContainer.status === 'EMPTY' ? 'RESERVED' : 'OCCUPIED';
+                      await containerApi.updateStatus(selectedContainer.id, nextStatus);
+                      toast.success('Status Update Sent', `Requesting status: ${nextStatus}`);
+                    } catch (e) {
+                      toast.error('Failed to update status', (e as Error).message);
+                    } finally {
+                      setIsLoading(false);
+                    }
+                  }}
+                  disabled={isLoading}
+                  className="flex-1 bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.08] text-white text-xs font-semibold py-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isLoading ? 'Updating...' : 'Advance Status'}
+                </button>
+                <button
+                  onClick={async () => {
+                    setIsLoading(true);
+                    try {
+                      await containerApi.move(selectedContainer.id, 'B1', '1', '1', '1');
+                      toast.success('Moved Container', 'Move event sent (B1-1-1)');
+                    } catch (e) {
+                      toast.error('Move failed', (e as Error).message);
+                    } finally {
+                      setIsLoading(false);
+                    }
+                  }}
+                  disabled={isLoading}
+                  className="flex-1 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 border border-blue-500/30 text-xs font-semibold py-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Move to B1
+                </button>
+              </div>
             </div>
           </div>
         </motion.div>

@@ -12,6 +12,7 @@ import { useSettingsStore } from '@/store/settingsStore';
 import { useSearch } from '@/hooks/useSearch';
 import { useToast } from '@/hooks/useToast';
 import { exportService } from '@/services/exportService';
+import { containerApi } from '@/services/api';
 import { SearchResult } from '@/types';
 import { cn } from '@/utils/cn';
 import { EmptyState } from './EmptyState';
@@ -103,6 +104,7 @@ export function SearchPalette() {
       if (c) {
         selectContainer(c);
         focusOnArea(c.area);
+        containerApi.select(c.id).catch(console.error);
       }
     } else if (result.type === 'vehicle') {
       const v = useVehicleStore.getState().vehicles.find((x) => x.id === result.id);

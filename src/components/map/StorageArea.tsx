@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { useContainerStore, useUiStore, useCameraStore } from '@/store';
 import { useFilteredAssets } from '@/hooks/useFilteredAssets';
 import { containerService } from '@/services/containerService';
+import { containerApi } from '@/services/api';
 import { Container } from '@/types';
 
 interface ContainerBlockProps {
@@ -92,6 +93,7 @@ function ContainerUnit({
       onClick={(e) => {
         e.stopPropagation();
         selectContainer(container);
+        containerApi.select(container.id).catch(console.error);
         
         meshRef.current?.getWorldPosition(worldPos.current);
         flyTo(

@@ -16,12 +16,14 @@ import {
 } from 'lucide-react';
 import { useUiStore, useNotificationStore } from '@/store';
 import { useSettingsStore } from '@/store/settingsStore';
+import { useSocket } from '@/hooks/useSocket';
 import { TERMINAL_NAME } from '@/constants';
 
 export function TopNav() {
   const { setSearchPaletteOpen, setSettingsPanelOpen } = useUiStore();
   const { togglePanel: toggleNotificationPanel, unreadCount } = useNotificationStore();
   const { theme, setTheme } = useSettingsStore();
+  const { isConnected } = useSocket();
   const [currentTime, setCurrentTime] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -59,6 +61,19 @@ export function TopNav() {
           <span className="text-[10px] font-semibold text-foreground truncate max-w-[180px] lg:max-w-none">
             {TERMINAL_NAME}
           </span>
+        </div>
+        <div className="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/[0.03] border border-white/[0.04]">
+          {isConnected ? (
+            <>
+              <span className="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]"></span>
+              <span className="text-[10px] font-semibold text-green-500">Connected</span>
+            </>
+          ) : (
+            <>
+              <span className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]"></span>
+              <span className="text-[10px] font-semibold text-red-500">Disconnected</span>
+            </>
+          )}
         </div>
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <Clock size={11} className="shrink-0" />

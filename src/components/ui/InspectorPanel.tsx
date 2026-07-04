@@ -19,6 +19,8 @@ import {
   Activity,
 } from 'lucide-react';
 import { useUiStore } from '@/store';
+import { useToast } from '@/hooks/useToast';
+import { vehicleApi, cargoApi } from '@/services/api';
 import { containerService } from '@/services/containerService';
 import { vehicleService } from '@/services/vehicleService';
 import { breakBulkService } from '@/services/breakBulkService';
@@ -203,6 +205,8 @@ function ContainerInspectorContent({ container }: { container: Container }) {
 
 function VehicleInspectorContent({ vehicle }: { vehicle: Vehicle }) {
   const statusColor = vehicleService.getStatusColor(vehicle.status);
+  const [isLoading, setIsLoading] = React.useState(false);
+  const toast = useToast();
 
   return (
     <motion.div
@@ -260,12 +264,54 @@ function VehicleInspectorContent({ vehicle }: { vehicle: Vehicle }) {
         <Calendar size={11} />
         Arrived: {new Date(vehicle.arrivalDate).toLocaleDateString()}
       </div>
+
+      <div className="mt-2 pt-4 border-t border-white/[0.04]">
+        <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-widest mb-3">Actions</p>
+        <div className="flex gap-2">
+          <button
+            onClick={async () => {
+              setIsLoading(true);
+              try {
+                await vehicleApi.assign(vehicle.id, 'Vessel-X');
+                toast.success('Assign Sent', 'Requesting assignment to Vessel-X');
+              } catch (e) {
+                toast.error('Failed to assign', (e as Error).message);
+              } finally {
+                setIsLoading(false);
+              }
+            }}
+            disabled={isLoading || vehicle.status === 'OPERATING'}
+            className="flex-1 bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.08] text-white text-xs font-semibold py-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isLoading ? '...' : 'Assign'}
+          </button>
+          <button
+            onClick={async () => {
+              setIsLoading(true);
+              try {
+                await vehicleApi.release(vehicle.id);
+                toast.success('Release Sent', 'Requesting vehicle release');
+              } catch (e) {
+                toast.error('Failed to release', (e as Error).message);
+              } finally {
+                setIsLoading(false);
+              }
+            }}
+            disabled={isLoading || vehicle.status === 'AVAILABLE'}
+            className="flex-1 bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.08] text-white text-xs font-semibold py-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isLoading ? '...' : 'Release'}
+          </button>
+        </div>
+      </div>
     </motion.div>
   );
 }
 
 function BreakBulkInspectorContent({ item }: { item: BreakBulkItem }) {
   const categoryColor = breakBulkService.getCategoryColor(item.category);
+  const [isLoading, setIsLoading] = React.useState(false);
+  const toast = useToast();
 
   return (
     <motion.div
@@ -323,6 +369,30 @@ function BreakBulkInspectorContent({ item }: { item: BreakBulkItem }) {
         <span className="uppercase text-[10px] tracking-widest font-bold">
           Zone: <span className="text-white">{item.zone}</span>
         </span>
+      </div>
+
+      <div className="mt-2 pt-4 border-t border-white/[0.04]">
+        <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-widest mb-3">Actions</p>
+        <div className="flex gap-2">
+          <button
+            onClick={async () => {
+              setIsLoading(true);
+              try {
+                const nextStatus = item.status === 'stored' ? 'loading' : 'cleared';
+                await cargoApi.update(item.id, item.pieces, nextStatus);
+                toast.success('Status Update Sent', `Requesting status: ${nextStatus}`);
+              } catch (e) {
+                toast.error('Failed to update status', (e as Error).message);
+              } finally {
+                setIsLoading(false);
+              }
+            }}
+            disabled={isLoading}
+            className="flex-1 bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.08] text-white text-xs font-semibold py-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isLoading ? 'Updating...' : 'Advance Status'}
+          </button>
+        </div>
       </div>
     </motion.div>
   );

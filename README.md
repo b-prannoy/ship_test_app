@@ -56,3 +56,48 @@ A high-performance, real-time 3D simulation and dashboard for port terminal oper
 - Heavy 3D calculations are optimized using `THREE.MathUtils.lerp`.
 - High-frequency allocations (like `THREE.Vector3` inside `useFrame`) are cached via `useRef` to prevent memory leaks and garbage collection stutters.
 - Zustand selectors are used strictly to avoid unnecessary React re-renders on global state changes.
+
+## 🔗 Backend Services & Event Architecture
+
+The platform includes a robust **Node.js Express Backend** designed as a Domain-Driven Event Producer layer, integrated with **Apache Kafka (KRaft)** and **Socket.IO**.
+
+### Folder Structure
+- `backend/src/config/`: Configuration for Kafka, Logger (Pino).
+- `backend/src/middleware/`: Centralized Zod validation and error handling.
+- `backend/src/kafka/`: Reusable Kafka Producer Service.
+- `backend/src/modules/`: Domain-specific business logic.
+  - `containers/`
+  - `vehicles/`
+  - `cargo/`
+- `backend/docs/`: Contains the `postman_collection.json` for testing endpoints.
+
+### Kafka Event Schema
+Every domain event strictly adheres to the following contract:
+```json
+{
+  "eventId": "uuid",
+  "timestamp": "ISO8601",
+  "eventType": "string",
+  "source": "string",
+  "payload": {}
+}
+```
+
+### Kafka Topics & Available APIs
+
+#### 1. `container-events`
+- `POST /api/container/select`
+- `POST /api/container/move`
+- `POST /api/container/status`
+
+#### 2. `vehicle-events`
+- `POST /api/vehicle/assign`
+- `POST /api/vehicle/release`
+- `POST /api/vehicle/status`
+
+#### 3. `cargo-events`
+- `POST /api/cargo/add`
+- `POST /api/cargo/remove`
+- `POST /api/cargo/update`
+
+For detailed payload schemas and sample requests, please import the Postman collection located at `backend/docs/postman_collection.json`.

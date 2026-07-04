@@ -1,11 +1,16 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Package, Scale, Hash, User } from 'lucide-react';
+import { useState } from 'react';
 import { useUiStore } from '@/store';
 import { breakBulkService } from '@/services/breakBulkService';
+import { cargoApi } from '@/services/api';
+import { useToast } from '@/hooks/useToast';
 
 export function CargoPanel() {
   const { selectedBreakBulk, cargoPanelOpen, closeAllPanels } = useUiStore();
+  const toast = useToast();
+  const [isLoading, setIsLoading] = useState(false);
 
   return (
     <AnimatePresence>
@@ -83,6 +88,49 @@ export function CargoPanel() {
               <span className="uppercase text-[10px] tracking-widest font-bold">
                 Zone: <span className="text-white">{selectedBreakBulk.zone}</span>
               </span>
+            </div>
+
+            {/* Actions */}
+            <div className="col-span-2 mt-2 pt-4 border-t border-white/[0.04]">
+              <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-widest mb-3">Actions</p>
+              <div className="flex gap-2">
+                <button
+                  onClick={async () => {
+                    setIsLoading(true);
+                    try {
+                      const nextStatus = selectedBreakBulk.status === 'stored' ? 'loading' : 'cleared';
+                      await cargoApi.update(selectedBreakBulk.id, selectedBreakBulk.pieces, nextStatus);
+                      toast.success('Status Update Sent', `Requesting status: ${nextStatus}`);
+                    } catch (e) {
+                      toast.error('Failed to update status', (e as Error).message);
+                    } finally {
+                      setIsLoading(false);
+                    }
+                  }}
+                  disabled={isLoading}
+                  className="flex-1 bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.08] text-white text-xs font-semibold py-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isLoading ? 'Updating...' : 'Advance Status'}
+                </button>
+                <button
+                  onClick={async () => {
+                    setIsLoading(true);
+                    try {
+                      await cargoApi.remove(selectedBreakBulk.id);
+                      toast.success('Remove Sent', 'Requesting cargo removal');
+                      closeAllPanels();
+                    } catch (e) {
+                      toast.error('Remove failed', (e as Error).message);
+                    } finally {
+                      setIsLoading(false);
+                    }
+                  }}
+                  disabled={isLoading}
+                  className="flex-1 bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-500/30 text-xs font-semibold py-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isLoading ? '...' : 'Remove Cargo'}
+                </button>
+              </div>
             </div>
           </div>
         </motion.div>

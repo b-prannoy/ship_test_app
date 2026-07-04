@@ -10,6 +10,8 @@ interface BreakBulkStore {
   getItemsByZone: (zone: string) => BreakBulkItem[];
   getItemsByCategory: (category: BreakBulkItem['category']) => BreakBulkItem[];
   getItemsByStatus: (status: BreakBulkItem['status']) => BreakBulkItem[];
+  updateItemLocally: (id: string, updates: Partial<BreakBulkItem>) => void;
+  removeItemLocally: (id: string) => void;
 }
 
 export const useBreakBulkStore = create<BreakBulkStore>((set, get) => ({
@@ -19,6 +21,16 @@ export const useBreakBulkStore = create<BreakBulkStore>((set, get) => ({
   setItems: (items) => set({ items }),
 
   selectItem: (item) => set({ selectedItem: item }),
+
+  updateItemLocally: (id, updates) => set((state) => ({
+    items: state.items.map(i => i.id === id ? { ...i, ...updates } : i),
+    selectedItem: state.selectedItem?.id === id ? { ...state.selectedItem, ...updates } : state.selectedItem,
+  })),
+
+  removeItemLocally: (id) => set((state) => ({
+    items: state.items.filter(i => i.id !== id),
+    selectedItem: state.selectedItem?.id === id ? null : state.selectedItem,
+  })),
 
   getItemsByZone: (zone) => {
     return get().items.filter((i) => i.zone === zone);

@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const controller_1 = require("./controller");
+const validate_1 = require("../../middleware/validate");
+const types_1 = require("./types");
+const router = (0, express_1.Router)();
+router.post('/assign', (0, validate_1.validateRequest)(types_1.VehicleAssignSchema), controller_1.vehicleController.assignVehicle);
+router.post('/release', (0, validate_1.validateRequest)(types_1.VehicleReleaseSchema), controller_1.vehicleController.releaseVehicle);
+router.post('/status', (0, validate_1.validateRequest)(types_1.VehicleStatusSchema), controller_1.vehicleController.updateStatus);
+exports.default = router;
